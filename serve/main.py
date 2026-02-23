@@ -1,5 +1,6 @@
 """FastAPI application for scikit-learn model serving."""
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, List
 
@@ -8,6 +9,28 @@ from pydantic import BaseModel, Field
 import joblib
 import numpy as np
 
+# Model configuration — MODEL_PATH can be overridden via environment variable
+MODEL_PATH = Path(os.environ.get("MODEL_PATH", "models/model.joblib"))
+MODEL_VERSION = "1.0.0"
+model = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Load model on startup and release resources on shutdown."""
+    global model
+    try:
+        if MODEL_PATH.exists():
+            model = joblib.load(MODEL_PATH)
+            print(f"Model loaded successfully from {MODEL_PATH}")
+        else:
+            print(f"Warning: Model not found at {MODEL_PATH}")
+    except Exception as e:
+        print(f"Error loading model: {e}")
+    yield
+    model = None
+
+
 # Initialize FastAPI app
 app = FastAPI(
     title="scikit-learn ML API",
@@ -15,12 +38,8 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
-
-# Model configuration
-MODEL_PATH = Path("models/model.joblib")
-MODEL_VERSION = "1.0.0"
-model = None
 
 
 class PredictionInput(BaseModel):
@@ -53,20 +72,6 @@ class ModelInfo(BaseModel):
     version: str
     model_type: str
     features_count: int
-
-
-@app.on_event("startup")
-async def load_model():
-    """Load model on startup."""
-    global model
-    try:
-        if MODEL_PATH.exists():
-            model = joblib.load(MODEL_PATH)
-            print(f"Model loaded successfully from {MODEL_PATH}")
-        else:
-            print(f"Warning: Model not found at {MODEL_PATH}")
-    except Exception as e:
-        print(f"Error loading model: {e}")
 
 
 @app.get("/", tags=["Root"])

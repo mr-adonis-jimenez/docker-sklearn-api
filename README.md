@@ -1,6 +1,6 @@
 # 🚀 DockerSklearn API
 
-**Containerized scikit-learn ML model served via Flask API.**  
+**Containerized scikit-learn ML model served via FastAPI.**
 Perfect demo of MLOps basics: training → containerization → inference.
 
 [![Docker Build](https://img.shields.io/badge/Docker-Build-blue?logo=docker)](https://hub.docker.com)
@@ -24,6 +24,7 @@ Perfect demo of MLOps basics: training → containerization → inference.
 
 ```bash
 # Clone & run
-git clone <your-repo> dockerscikit-learn-api
-cd dockerscikit-learn-api
+git clone https://github.com/mr-adonis-jimenez/docker-sklearn-api.git docker-sklearn-api
+cd docker-sklearn-api
 docker compose up --build
+```
