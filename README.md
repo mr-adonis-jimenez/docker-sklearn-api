@@ -1,29 +1,21 @@
-# 🚀 DockerSklearn API
+# docker-sklearn-api
 
-**Containerized scikit-learn ML model served via Flask API.**  
-Perfect demo of MLOps basics: training → containerization → inference.
+Production-ready template for deploying a **FastAPI** + **scikit-learn** model as a Dockerized REST API.
 
-[![Docker Build](https://img.shields.io/badge/Docker-Build-blue?logo=docker)](https://hub.docker.com)
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-green?logo=python)](https://python.org)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5-orange?logo=scikit-learn)](https://scikit-learn.org)
+## Features
 
-## 🎯 Features
+- FastAPI app with `/health` and `/predict` endpoints
+- Sklearn model trained via `model/train_model.py`, stored under `model/artifacts`
+- Dockerfile + docker-compose for local and production use
+- GitHub Actions:
+  - `ci.yml`: tests and Docker build
+  - `docker-publish-ghcr.yml`: build & push to GHCR
 
-- Train simple logistic regression classifier on synthetic data
-- `/predict` endpoint for real-time inference
-- `/health` + `/model-info` for monitoring
-- Fully Dockerized with Compose support
-- Health checks and production‑ready Dockerfile
+## Quickstart
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Docker & Docker Compose
-
-### Run Locally
+### 1. Clone and train
 
 ```bash
-# Clone & run
-git clone <your-repo> dockerscikit-learn-api
-cd dockerscikit-learn-api
-docker compose up --build
+git clone https://github.com/<you>/docker-sklearn-api.git
+cd docker-sklearn-api
+make train
